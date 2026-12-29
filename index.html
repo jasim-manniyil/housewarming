@@ -283,24 +283,111 @@
 
     <script>
         const bgAudio = document.getElementById('bg-audio');
-        bgAudio.volume = 0;
+        const TARGET_VOLUME = 0.25; // 25% low background music (change between 0.15 and 0.35 as needed)
+        const FADE_DURATION = 1.5;  // 1.5 second fade-in
 
-        bgAudio.addEventListener('play', () => {
-            const targetVolume = 0.2; // 60% volume
-            const duration = 1500;    // 1.5 seconds
-            const startTime = performance.now();
+        let audioCtx = null;
+        let gainNode = null;
+        let hasFadedIn = false;
+        let wasPlayingBeforeHide = false;
 
-            function fadeIn(now) {
-                const progress = Math.min((now - startTime) / duration, 1);
-                bgAudio.volume = targetVolume * progress;
+        // Initialize Web Audio GainNode (makes volume control work on iOS & Android)
+        function initAudioEngine() {
+            if (audioCtx || window.location.protocol === 'file:') return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                const source = audioCtx.createMediaElementSource(bgAudio);
+                gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                source.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+            } catch (e) {
+                audioCtx = null;
+                gainNode = null;
+            }
+        }
 
-                if (progress < 1) {
-                    requestAnimationFrame(fadeIn);
+        function applyVolume() {
+            if (gainNode && audioCtx) {
+                bgAudio.volume = 1; // Let GainNode control the volume cleanly
+                const now = audioCtx.currentTime;
+                gainNode.gain.cancelScheduledValues(now);
+
+                if (!hasFadedIn) {
+                    hasFadedIn = true;
+                    gainNode.gain.setValueAtTime(0.0001, now);
+                    gainNode.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_DURATION);
+                } else {
+                    gainNode.gain.setValueAtTime(TARGET_VOLUME, now);
+                }
+            } else {
+                // Fallback for local file:// testing
+                if (!hasFadedIn) {
+                    hasFadedIn = true;
+                    bgAudio.volume = 0;
+                    const startTime = performance.now();
+                    const durationMs = FADE_DURATION * 1000;
+
+                    function step(now) {
+                        const progress = Math.min((now - startTime) / durationMs, 1);
+                        bgAudio.volume = TARGET_VOLUME * progress;
+                        if (progress < 1) requestAnimationFrame(step);
+                    }
+                    requestAnimationFrame(step);
+                } else {
+                    bgAudio.volume = TARGET_VOLUME;
                 }
             }
+        }
 
-            requestAnimationFrame(fadeIn);
-        }, { once: true });
+        // Unlock audio engine on first tap/click (required for mobile browsers)
+        function unlockAudio() {
+            initAudioEngine();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+        document.addEventListener('pointerdown', unlockAudio, { capture: true, once: true });
+        document.addEventListener('keydown', unlockAudio, { capture: true, once: true });
+
+        bgAudio.addEventListener('play', () => {
+            initAudioEngine();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().then(applyVolume);
+            } else {
+                applyVolume();
+            }
+        });
+
+        // Stop music completely when closing the tab or leaving the page
+        function stopAudioCompletely() {
+            wasPlayingBeforeHide = false;
+            bgAudio.pause();
+            bgAudio.currentTime = 0;
+            if (audioCtx && audioCtx.state === 'running') {
+                audioCtx.suspend();
+            }
+        }
+
+        window.addEventListener('pagehide', stopAudioCompletely);
+        window.addEventListener('beforeunload', stopAudioCompletely);
+
+        // Pause when switching tabs, minimizing browser, or locking the phone
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                wasPlayingBeforeHide = !bgAudio.paused;
+                bgAudio.pause();
+                if (audioCtx && audioCtx.state === 'running') {
+                    audioCtx.suspend();
+                }
+            } else if (wasPlayingBeforeHide) {
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                bgAudio.play().catch(() => {});
+            }
+        });
     </script>
     <input type="file" id="audio-file-input" accept="audio/*" class="hidden" aria-label="Attach MP3 audio file">
 
