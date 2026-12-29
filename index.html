@@ -277,9 +277,31 @@
          NATIVE HTML5 AUDIO (EXACT ATTACHED MP3 ONLY — NO SYNTH FALLBACK)
     ========================================================== -->
     <audio id="bg-audio" loop preload="auto">
-        <source src="peeloon.mp3" type="audio/mpeg">
-        <source src="pee-loon.mp3" type="audio/mpeg">
+    <source src="peeloon.mp3" type="audio/mpeg">
+    <source src="pee-loon.mp3" type="audio/mpeg">
     </audio>
+
+    <script>
+        const bgAudio = document.getElementById('bg-audio');
+        bgAudio.volume = 0;
+
+        bgAudio.addEventListener('play', () => {
+            const targetVolume = 0.6; // 60% volume
+            const duration = 1500;    // 1.5 seconds
+            const startTime = performance.now();
+
+            function fadeIn(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                bgAudio.volume = targetVolume * progress;
+
+                if (progress < 1) {
+                    requestAnimationFrame(fadeIn);
+                }
+            }
+
+            requestAnimationFrame(fadeIn);
+        }, { once: true });
+    </script>
     <input type="file" id="audio-file-input" accept="audio/*" class="hidden" aria-label="Attach MP3 audio file">
 
     <!-- Discreet Icon-Only Circular Speaker Button (Fades in after curtain opens) -->
