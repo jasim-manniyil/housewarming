@@ -81,26 +81,44 @@
             pointer-events: none;
         }
 
-        /* Crisp White Architectural Calligraphy Stroke Animation */
+        /* Crisp White Architectural Calligraphy Stroke Animation (2s In & Out Loop) */
         .draw-path {
             stroke-dasharray: 1100;
             stroke-dashoffset: 1100;
-            transition: stroke-dashoffset 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
         .draw-path-slow {
             stroke-dasharray: 1500;
             stroke-dashoffset: 1500;
-            transition: stroke-dashoffset 3.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
         .draw-path-detail {
             stroke-dasharray: 650;
             stroke-dashoffset: 650;
-            transition: stroke-dashoffset 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.45s;
         }
-        .animate-draw .draw-path,
-        .animate-draw .draw-path-slow,
+
+        @keyframes sketchLoopMain {
+            0% { stroke-dashoffset: 1100; }
+            45%, 55% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 1100; }
+        }
+        @keyframes sketchLoopSlow {
+            0% { stroke-dashoffset: 1500; }
+            45%, 55% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 1500; }
+        }
+        @keyframes sketchLoopDetail {
+            0% { stroke-dashoffset: 650; }
+            45%, 55% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 650; }
+        }
+
+        .animate-draw .draw-path {
+            animation: sketchLoopMain 3s ease-in-out infinite;
+        }
+        .animate-draw .draw-path-slow {
+            animation: sketchLoopSlow 3s ease-in-out infinite;
+        }
         .animate-draw .draw-path-detail {
-            stroke-dashoffset: 0;
+            animation: sketchLoopDetail 3s ease-in-out infinite;
         }
 
         /* Softly Pulsing Champagne-Gold Lantern & Sconce Glows */
@@ -277,8 +295,8 @@
          NATIVE HTML5 AUDIO (EXACT ATTACHED MP3 ONLY — NO SYNTH FALLBACK)
     ========================================================== -->
     <audio id="bg-audio" loop preload="auto">
-    <source src="peeloon.mp3" type="audio/mpeg">
-    <source src="pee-loon.mp3" type="audio/mpeg">
+        <source src="peeloon.mp3" type="audio/mpeg">
+        <source src="pee-loon.mp3" type="audio/mpeg">
     </audio>
 
     <script>
@@ -611,14 +629,6 @@
                         </g>
                     </svg>
                 </div>
-
-                <!-- Discreet Replay Sketch Icon Button -->
-                <!-- <button id="replaySketchBtn" aria-label="Replay architectural sketch" class="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] tracking-[0.2em] uppercase text-sand hover:text-pure border border-pure/15 hover:border-pure/35 bg-cocoa/40 transition-colors cursor-pointer" class="hidden">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
-                    </svg>
-                    <span>Replay Sketch</span>
-                </button> -->
             </div>
         </section>
 
@@ -720,8 +730,6 @@
             </div>
         </section>
 
-        
-
         <!-- =====================================================
              LOCATION IN GOOGLE MAPS
         ====================================================== -->
@@ -736,13 +744,14 @@
                 <!-- Warm-Toned Arched Google Maps Frame -->
                 <div class="max-w-2xl mx-auto rounded-t-[130px] rounded-b-3xl overflow-hidden border border-pure/20 shadow-xl bg-espressoDark/60 mb-8 p-2">
                     <div class="rounded-t-[122px] rounded-b-2xl overflow-hidden">
-                        <iframe 
+                        <iframe
                             title="Housewarming Venue Map"
                             class="w-full h-72 sm:h-80 warm-map"
+                            style="border:0;"
                             loading="lazy"
                             allowfullscreen
                             referrerpolicy="no-referrer-when-downgrade"
-                            src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3914.8881153551565!2d76.01994599999999!3d11.121710000000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTHCsDA3JzE4LjIiTiA3NsKwMDEnMTEuOCJF!5e0!3m2!1sen!2sin!4v1798523766554!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
+                            src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3914.8881153551565!2d76.01994599999999!3d11.121710000000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTHCsDA3JzE4LjIiTiA3NsKwMDEnMTEuOCJF!5e0!3m2!1sen!2sin!4v1798523766554!5m2!1sen!2sin">
                         </iframe>
                     </div>
                 </div>
@@ -786,18 +795,12 @@
 
     <!-- =========================================================
          INTERACTIVE SCRIPTS
-         1. Welcome Curtain & Architectural SVG Draw Trigger
-         2. Native HTML5 Audio Player (Exact Attached MP3 Only + File Picker + Drag & Drop)
-         3. Live Countdown Timer (Jan 3, 2027 11:00 AM GMT+0530)
-         4. Add to Calendar (.ics Download)
-         5. Scroll Reveal Observer
     ========================================================== -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const welcomeCurtain = document.getElementById('welcomeCurtain');
             const openInviteBtn = document.getElementById('openInviteBtn');
             const houseArtWrapper = document.getElementById('houseArtWrapper');
-            // const replaySketchBtn = document.getElementById('replaySketchBtn');
 
             const bgAudio = document.getElementById('bg-audio');
             const audioFileInput = document.getElementById('audio-file-input');
@@ -914,9 +917,6 @@
                 if (file) loadLocalAudioFile(file);
             });
 
-            // Replay House Calligraphy Sketch
-            
-
             // Live Countdown Timer: Sunday, January 3, 2027 11:00:00 GMT+0530
             const targetDate = new Date('2027-01-03T11:00:00+05:30').getTime();
 
@@ -943,7 +943,7 @@
             updateCountdown();
             setInterval(updateCountdown, 1000);
 
-            // Add to Calendar (.ics File Download — No "Your Family" text)
+            // Add to Calendar (.ics File Download — 11:00 AM to 2:00 PM IST)
             document.getElementById('addToCalendarBtn').addEventListener('click', () => {
                 const icsContent = [
                     'BEGIN:VCALENDAR',
@@ -952,7 +952,7 @@
                     'BEGIN:VEVENT',
                     'SUMMARY:Masha Allah - Housewarming Celebration',
                     'DTSTART:20270103T053000Z',
-                    'DTEND:20270103T203000Z',
+                    'DTEND:20270103T083000Z',
                     'LOCATION:Our New Home, Malappuram, Kerala',
                     'DESCRIPTION:You are warmly invited to join us as we celebrate the housewarming of our new home.',
                     'END:VEVENT',
